@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Docufy — Admin/Staff Confirm Pricing (UI Proposal)</title>
+<style>
+  :root{
+    --brand:#1668D9; --brand-hover:#0F57B8; --soft:#EAF2FF;
+    --ink:#111827; --sub:#4B5563; --mut:#6B7280;
+    --line:#E5E7EB; --line2:#D5DBE5; --canvas:#F6F7F9;
+    --green:#15803D; --green-bg:#ECFDF3; --green-line:#BBF7D0;
+    --amber:#8A5007; --amber-bg:#FFF8EB; --amber-line:#F5CE8A;
+    --red:#D4183D; --red-bg:#FEF2F2; --red-line:#FECACA;
+  }
+  *{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  html,body{margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink); background:#fff; overflow-wrap:break-word;}
+  @page{ size:A4 portrait; margin:0; }
+  .page{
+    width:210mm; height:297mm; padding:9mm 11mm 7mm;
+    page-break-after:always; break-after:page; position:relative; overflow:hidden;
+    background:var(--canvas);
+  }
+  .page:last-child{page-break-after:auto;}
+  .pagehead{display:flex; align-items:center; justify-content:space-between; margin-bottom:4mm;}
+  .brandmark{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--brand);}
+  .brandmark .dot{width:18px;height:18px;border-radius:50%;background:var(--brand);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;}
+  .pagetag{font-size:10.5px;color:var(--mut); font-weight:600; letter-spacing:.4px; text-transform:uppercase;}
+
+  /* ---------- generic chrome ---------- */
+  .window{ background:#fff; border-radius:16px; border:1px solid var(--line); box-shadow:0 10px 34px rgba(15,23,42,.10); overflow:hidden; }
+  .winhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 0;}
+  .wintitle{font-size:19px; font-weight:700; letter-spacing:-.2px; margin:0;}
+  .orderline{display:flex; align-items:center; gap:10px; margin-top:7px; flex-wrap:wrap;}
+  .ordernum{font-size:15.5px; font-weight:600;}
+  .badge{display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:600; border:1px solid transparent;}
+  .badge .bdot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .b-queue{background:#FFF5D6;color:#B45309;}
+  .b-paid{background:var(--green-bg);color:var(--green);}
+  .b-blue{background:var(--soft);color:var(--brand);}
+  .b-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line);}
+  .b-red{background:var(--red-bg);color:var(--red);border-color:var(--red-line);}
+  .b-gray{background:#F3F4F6;color:var(--sub);}
+  .whosub{font-size:13.5px; color:var(--sub); margin:7px 0 0; line-height:1.45;}
+  .viewcust{display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:12.5px; font-weight:600; color:#1D4ED8;}
+  .closebtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--sub);font-size:17px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .divider{height:1px; background:var(--line); margin-top:16px;}
+  .section{padding:13px 22px;}
+  .section + .section{border-top:1px solid var(--line);}
+  .sechead{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .sectitle{font-size:13px; font-weight:600; margin:0; letter-spacing:.1px;}
+  .secside{display:flex; align-items:center; gap:8px;}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:10px; font-weight:600; font-size:14px; height:40px; padding:0 18px; border:2px solid transparent; white-space:nowrap;}
+  .btn-sm{height:32px; font-size:12.5px; padding:0 12px; border-radius:9px;}
+  .btn-primary{background:var(--brand); border-color:var(--brand); color:#fff;}
+  .btn-outline{background:#fff; border-color:#BFDBFE; color:#334155;}
+  .btn-ghost{background:transparent; border-color:transparent; color:var(--sub);}
+  .btn-danger-outline{background:#fff; border-color:var(--red); color:var(--red);}
+  .btn-danger{background:var(--red); border-color:var(--red); color:#fff;}
+  .btn-link{background:none; border:none; color:var(--brand); font-size:12.5px; font-weight:600; padding:0; text-decoration:underline; text-underline-offset:3px;}
+
+  .filecard{display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:14px; padding:11px 14px;}
+  .fileicon{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff;flex:none;color:var(--brand);}
+  .fname{font-size:15px; font-weight:600; margin:0;}
+  .fmeta{font-size:12.5px; color:var(--mut); margin:3px 0 0;}
+  .factions{margin-left:auto; display:flex; gap:8px;}
+
+  .specgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px 22px; border:1px solid var(--line); background:#F8FAFC; border-radius:12px; padding:12px 16px; margin-top:11px;}
+  .spec dt{font-size:12px; color:var(--mut); margin:0;}
+  .spec dd{font-size:15px; font-weight:600; margin:3px 0 0;}
+  .metastrip{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid var(--line); background:#F8FAFC; border-radius:11px; padding:8px 13px; margin-top:10px; font-size:12.3px; color:var(--sub);}
+  .metastrip b{color:var(--ink); font-weight:600;}
+  .metastrip i{color:#C3CAD6; font-style:normal;}
+
+  /* pricing section (new) */
+  .newtag{display:inline-flex;align-items:center;gap:5px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;border-radius:6px;padding:3px 7px;text-transform:uppercase;}
+  .pricecard{border:1px solid var(--line); border-radius:14px; padding:13px 16px; margin-top:11px;}
+  .pricerow{display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13.5px; padding:4px 0;}
+  .pricerow .k{color:var(--sub);}
+  .pricerow .v{font-weight:600;}
+  .pricerow.total{border-top:1px solid var(--line); margin-top:5px; padding-top:9px; font-size:14.5px;}
+  .pricerow.total .v{font-size:17px; font-weight:700; color:var(--brand);}
+  .hint{display:flex; gap:9px; align-items:flex-start; background:var(--soft); border:1px solid #C7DBF9; border-radius:11px; padding:10px 12px; font-size:12.5px; line-height:1.45; color:#1E3A8A; margin-top:11px;}
+  .hint svg{flex:none; margin-top:1px;}
+
+  .footerbar{border-top:1px solid var(--line); padding:13px 24px; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .footnote{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--mut);}
+
+  /* ---------- callouts ---------- */
+  .callouts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4.5mm;}
+  .callout{background:#fff; border:1px solid var(--line); border-radius:11px; padding:9px 11px; font-size:11.6px; line-height:1.45; color:var(--sub);}
+  .callout b{color:var(--ink); display:block; font-size:12px; margin-bottom:2px;}
+  .callout .num{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--brand);color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle;}
+  .intro{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:4mm;}
+  .intro h1{font-size:16px;margin:0 0 4px;letter-spacing:-.2px;}
+  .intro p{margin:0;font-size:12px;line-height:1.5;color:var(--sub);}
+  .flow{display:flex; align-items:center; gap:5px; margin-top:8px; flex-wrap:wrap;}
+  .stepchip{background:var(--soft); color:var(--brand); font-size:10.5px; font-weight:700; border-radius:999px; padding:4px 9px;}
+  .flow .arr{color:#9CA3AF; font-size:11px;}
+
+  /* ---------- review window ---------- */
+  .detectbar{display:flex; height:10px; border-radius:999px; overflow:hidden; background:#EEF2F7; margin-top:9px;}
+  .detectbar span{display:block; height:100%;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:7px; font-size:11.5px; color:var(--mut);}
+  .legend i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px;}
+  table.ptable{width:100%; border-collapse:collapse; margin-top:9px; font-size:13px;}
+  table.ptable th{font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--mut); text-align:left; font-weight:700; padding:7px 10px; border-bottom:1px solid var(--line); background:#FAFBFC;}
+  table.ptable td{padding:8px 10px; border-bottom:1px solid #F1F3F6;}
+  table.ptable td.r, table.ptable th.r{text-align:right;}
+  table.ptable tr:last-child td{border-bottom:none;}
+  .totals{border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-top:9px; background:#FAFBFC;}
+  .totals .row{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:var(--sub);}
+  .totals .row b{color:var(--ink);}
+  .totals .grand{display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:7px; padding-top:8px; font-size:15.5px; font-weight:700;}
+  .totals .grand span:last-child{color:var(--brand);}
+  .inline-link{font-size:12.5px; font-weight:600; color:var(--brand); text-decoration:underline; text-underline-offset:3px;}
+
+  /* ---------- page grid (new) ---------- */
+  .chips{display:flex; gap:6px; flex-wrap:wrap;}
+  .chip{background:#fff; border:1px solid var(--line2); border-radius:999px; padding:3px 9px; font-size:10.5px; font-weight:600; color:var(--sub);}
+  .chip.on{background:var(--brand); border-color:var(--brand); color:#fff;}
+  .chip-marked{background:var(--amber-bg); border-color:var(--amber-line); color:var(--amber);}
+  .pgrid{display:grid; grid-template-columns:repeat(8,1fr); gap:9px; margin-top:12px;}
+  .ptile{border:1px solid var(--line); border-radius:9px; padding:7px 6px 6px; background:#fff; text-align:center; font-size:11.5px; font-weight:700; color:var(--sub); position:relative; height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;}
+  .ptile .bar{display:block; width:100%; height:4px; border-radius:99px; background:#EDF0F5; overflow:hidden;}
+  .ptile .bar i{display:block; height:100%; border-radius:99px;}
+  .ptile.marked{border-color:#E08A00; background:var(--amber-bg); color:var(--amber);}
+  .ptile.selected{border-color:var(--brand); background:var(--soft); color:var(--brand); box-shadow:0 0 0 2px rgba(22,104,217,.18);}
+  .ptile .flag{position:absolute; top:-7px; right:-4px; background:#E08A00; color:#fff; font-size:8px; font-weight:800; border-radius:5px; padding:1px 4px; letter-spacing:.2px;}
+  .pgnote{font-size:11.5px; color:var(--mut); margin:9px 0 0; line-height:1.45;}
+  .inspector{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:10px;}
+  .inspector .insdet{font-size:13px; margin:0; color:var(--sub);}
+  .inspector .inschg{font-size:12.5px; margin:4px 0 0; color:var(--mut);}
+  .seg{display:inline-flex; border:1px solid var(--line2); border-radius:8px; overflow:hidden; flex:none;}
+  .seg span{padding:7px 13px; font-size:12px; font-weight:600; color:var(--sub); background:#fff; border-right:1px solid var(--line2);}
+  .seg span:last-child{border-right:none;}
+  .seg span.on{background:var(--brand); color:#fff;}
+  .marktools{display:flex; align-items:center; gap:9px; margin-top:11px; flex-wrap:wrap;}
+  .rangefield{display:flex; align-items:center; gap:7px; border:1px solid var(--line2); border-radius:9px; height:32px; padding:0 10px; font-size:12.5px; background:#fff;}
+  .rangefield .rl{color:var(--mut);}
+  .rangefield .rval{font-weight:600;}
+
+  /* ---------- adjust ---------- */
+  .rowlist{border:1px solid var(--line); border-radius:12px; margin-top:10px; overflow:hidden;}
+  .rowitem{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 13px; font-size:12.8px; color:var(--sub);}
+  .rowitem + .rowitem{border-top:1px solid #F1F3F6;}
+  .rowitem b{color:var(--ink);}
+  .rowitem .pg{display:inline-flex; align-items:center; justify-content:center; min-width:58px; height:24px; border-radius:6px; background:var(--soft); color:var(--brand); font-size:11.5px; font-weight:700; flex:none;}
+  .arrowtag{color:var(--mut); font-size:11.5px;}
+  .adjustgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .editbox{border:1px solid var(--line); border-radius:12px; padding:11px 13px;}
+  .editlabel{font-size:12.3px; color:var(--mut); margin:0 0 7px;}
+  .stepper{display:flex; align-items:center; border:1px solid var(--line2); border-radius:9px; height:36px; overflow:hidden; width:128px;}
+  .stepper button{width:35px; height:100%; border:none; background:#F8FAFC; color:var(--sub); font-size:15px; font-weight:600;}
+  .stepper .val{flex:1; text-align:center; font-size:14px; font-weight:600;}
+  .rateinput{display:flex; align-items:center; gap:7px; border:1px solid var(--line2); border-radius:9px; height:36px; padding:0 11px; width:128px; font-size:13.5px; font-weight:600; margin-top:7px;}
+  .diffbox{border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-top:11px; background:#FAFBFC;}
+  .diffrow{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:var(--sub);}
+  .diffrow b{color:var(--ink);}
+  .diffrow.new b{color:var(--brand); font-size:15.5px;}
+  .refundchip{display:inline-flex; align-items:center; gap:6px; background:var(--amber-bg); border:1px solid var(--amber-line); color:var(--amber); border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; margin-top:7px;}
+  .fieldlabel{font-size:12.3px; font-weight:600; margin:0 0 6px;}
+  .selectbox{margin-top:10px; border:1px solid var(--line2); border-radius:10px; height:38px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-size:13px; background:#fff;}
+  .selectbox .caret{color:#9CA3AF; font-size:11px;}
+  .notebox{margin-top:9px; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; font-size:12.5px; color:var(--sub); background:#fff; min-height:52px; line-height:1.45;}
+  .notifycard{border:1px solid #C7DBF9; background:var(--soft); border-radius:12px; padding:11px 14px;}
+  .notifycard .ttl{display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; letter-spacing:.3px; color:#1E3A8A; text-transform:uppercase;}
+  .notifycard p{margin:6px 0 0; font-size:12.5px; line-height:1.5; color:#1E3A8A;}
+
+  /* ---------- dialog / aftermath / table ---------- */
+  .dialog{max-width:430px; margin:0 auto; background:#fff; border-radius:16px; border:1px solid var(--line); box-shadow:0 16px 44px rgba(15,23,42,.16); overflow:hidden;}
+  .dialog .dbody{padding:16px 20px 2px;}
+  .dialog h3{margin:0; font-size:16.5px;}
+  .dialog p{margin:7px 0 0; font-size:12.8px; line-height:1.5; color:var(--sub);}
+  .dlg-amounts{border:1px solid var(--line); border-radius:12px; margin-top:11px; padding:8px 12px; background:#FAFBFC;}
+  .dlg-amounts .r{display:flex; justify-content:space-between; font-size:12.3px; padding:2px 0; color:var(--sub);}
+  .dlg-amounts .r b{color:var(--ink);}
+  .dlg-amounts .r.hl b{color:var(--amber);}
+  .dlg-note{display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#1E3A8A; background:var(--soft); border:1px solid #C7DBF9; border-radius:10px; margin-top:11px; padding:8px 11px; line-height:1.45;}
+  .dlgfoot{display:flex; justify-content:flex-end; gap:9px; padding:12px 20px 15px;}
+  .aftercard{border:1px solid var(--line); border-radius:14px; padding:11px 15px; background:#fff;}
+  .afterrow{display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:13px; padding:4px 0;}
+  .afterrow .k{color:var(--sub);}
+  .afternote{margin-top:10px; border-left:3px solid var(--brand); background:#F8FAFC; border-radius:0 8px 8px 0; padding:8px 11px; font-size:11.8px; line-height:1.5; color:var(--sub);}
+  table.scen{width:100%; border-collapse:collapse; font-size:12px; margin-top:8px;}
+  table.scen th{background:#FAFBFC; text-align:left; font-size:10.5px; letter-spacing:.4px; text-transform:uppercase; color:var(--mut); padding:8px 10px; border-bottom:1px solid var(--line);}
+  table.scen td{padding:8px 10px; border-bottom:1px solid #F1F3F6; vertical-align:top; line-height:1.45;}
+  table.scen tr:last-child td{border-bottom:none;}
+  .minititle{font-size:15px; font-weight:700; margin:0 0 3px;}
+  .subtitle{font-size:12px; color:var(--mut); margin:0 0 11px; line-height:1.45;}
+  .stack{display:flex; flex-direction:column; gap:3.5mm;}
+  .histitem{display:flex; gap:10px; padding:9px 0; font-size:12.3px; color:var(--sub); line-height:1.45;}
+  .histitem + .histitem{border-top:1px solid #F1F3F6;}
+  .histitem .who{font-weight:600; color:var(--ink);}
+  .histdot{width:8px;height:8px;border-radius:50%;background:var(--brand); margin-top:6px; flex:none;}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 1 of 6</div>
+  </div>
+
+  <div class="intro">
+    <h1>Confirm Pricing joins the Order Details window</h1>
+    <p>Admin and staff get the pricing review the customer sees at checkout — color tiers, rates and line totals — plus the ability to correct a wrong auto-detection, page by page. Any change notifies the customer and states how the difference is settled at the shop.</p>
+    <div class="flow">
+      <span class="stepchip">Order details</span><span class="arr">→</span>
+      <span class="stepchip">Review pricing</span><span class="arr">→</span>
+      <span class="stepchip">Mark misread pages</span><span class="arr">→</span>
+      <span class="stepchip">Adjust</span><span class="arr">→</span>
+      <span class="stepchip">Confirm change</span><span class="arr">→</span>
+      <span class="stepchip">Customer notified</span>
+    </div>
+  </div>
+
+  <div class="window">
+    <div class="winhead">
+      <div>
+        <h2 class="wintitle">Order details</h2>
+        <div class="orderline">
+          <span class="ordernum">ORD-2026-0047</span>
+          <span class="badge b-queue"><span class="bdot"></span>In queue</span>
+        </div>
+        <p class="whosub">Maria Santos · Online order · Nov 3, 2026, 10:00 AM</p>
+      </div>
+      <div class="closebtn">×</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section">
+      <h3 class="sectitle">Print job</h3>
+      <div class="filecard" style="margin-top:11px;">
+        <div class="fileicon">📄</div>
+        <div>
+          <p class="fname">Thesis_Final.pdf</p>
+          <p class="fmeta">PDF · 24 pages · A4 · 1 copy</p>
+        </div>
+        <div class="factions">
+          <span class="btn btn-outline btn-sm">Preview</span>
+          <span class="btn btn-outline btn-sm">Download</span>
+        </div>
+      </div>
+      <div class="metastrip">
+        <span><b>A4</b></span><i>·</i>
+        <span><b>24 pages</b></span><i>·</i>
+        <span><b>1 copy</b></span><i>·</i>
+        <span><b>Document</b></span><i>·</i>
+        <span>Text with images</span><i>·</i>
+        <span>Detected color</span>
+      </div>
+    </div>
+
+    <!-- NEW PRICING SECTION -->
+    <div class="section" style="background:#FCFDFF;">
+      <div class="sechead">
+        <div class="secside">
+          <h3 class="sectitle">Pricing</h3>
+          <span class="newtag">New</span>
+          <span class="badge b-blue"><span class="bdot"></span>Auto-priced</span>
+        </div>
+        <span class="btn btn-outline" style="height:34px;font-size:12.5px;padding:0 13px;">🧮 Review pricing</span>
+      </div>
+
+      <div class="pricecard">
+        <div class="pricerow"><span class="k">Detected color</span><span class="v">29% of pages</span></div>
+        <div class="pricerow"><span class="k">Printing · 24 pages</span><span class="v">₱75.00</span></div>
+        <div class="pricerow"><span class="k">Add-ons · Staple binding × 2</span><span class="v">₱8.00</span></div>
+        <div class="pricerow total"><span>Total</span><span class="v">₱83.00</span></div>
+      </div>
+
+      <div class="hint">
+        <span>ⓘ</span>
+        <span>Auto-detection can misread color. A price change notifies the customer; any refund or balance is settled at the shop.</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="sectitle">Payment</h3>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:11px;">
+        <span class="badge b-paid">✓ Paid</span>
+        <span style="font-size:14.5px;font-weight:600;">₱83.00 <span style="font-weight:400;color:var(--mut);">· GCash</span></span>
+        <span style="margin-left:auto;font-size:12.5px;font-weight:600;color:var(--brand);text-decoration:underline;text-underline-offset:3px;">Verify payment&nbsp;&nbsp;&nbsp;View receipt</span>
+      </div>
+    </div>
+
+    <div class="footerbar">
+      <span class="btn btn-danger-outline">Cancel order</span>
+      <span class="btn btn-primary">🖨 Start printing</span>
+    </div>
+  </div>
+
+  <div class="callouts" style="grid-template-columns:repeat(4,1fr);">
+    <div class="callout"><b><span class="num">1</span>Entry point</b>The pricing review lives inside Order details — one more section between Print job and Payment. No new page, no new sidebar item.</div>
+    <div class="callout"><b><span class="num">2</span>What staff sees first</b>Detected color, printing subtotal, add-ons and the total the customer paid — the same figures the receipt uses.</div>
+    <div class="callout"><b><span class="num">3</span>One obvious action</b>Review pricing is the only way to change a price, so the total can never be edited by accident.</div>
+    <div class="callout"><b><span class="num">4</span>After an adjustment</b>The chip becomes “Price adjusted” and Payment states the refund or balance — the amount never changes silently.</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 2 of 6</div>
+  </div>
+
+  <p class="minititle">Step 2 — Confirm pricing</p>
+  <p class="subtitle">The same breakdown the customer reviewed at checkout, in staff language. Every tier shows its rate, page count and subtotal — and “Mark pages” opens the page-by-page view when a tier looks wrong.</p>
+
+  <div class="window" style="max-width:700px;margin:0 auto;">
+    <div class="winhead">
+      <div>
+        <h2 class="wintitle">Confirm pricing</h2>
+        <div class="orderline">
+          <span class="ordernum">ORD-2026-0047</span>
+          <span class="badge b-blue">Auto-detected</span>
+        </div>
+        <p class="whosub">Thesis_Final.pdf · 24 pages · A4 · 1 copy</p>
+      </div>
+      <div class="closebtn">×</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section">
+      <h3 class="sectitle">Detected color</h3>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:7px;">
+        <span style="font-size:27px;font-weight:700;">29%</span>
+        <span style="font-size:12px;color:var(--mut);">7 of 24 pages colored · <span class="inline-link">Mark misread pages →</span></span>
+      </div>
+      <div class="detectbar">
+        <span style="width:70%;background:#CBD5E1;"></span>
+        <span style="width:17%;background:#F59E0B;"></span>
+        <span style="width:13%;background:#1668D9;"></span>
+      </div>
+      <div class="legend">
+        <span><i style="background:#CBD5E1;"></i>Black &amp; white · 17 pages</span>
+        <span><i style="background:#F59E0B;"></i>Partially colored · 4 pages</span>
+        <span><i style="background:#1668D9;"></i>Fully colored · 3 pages</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="sectitle">Price breakdown</h3>
+      <table class="ptable">
+        <thead>
+          <tr><th>Tier</th><th class="r">Rate / page</th><th class="r">Pages</th><th class="r">Subtotal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Black &amp; white</td><td class="r">₱2.00</td><td class="r">17</td><td class="r">₱34.00</td></tr>
+          <tr><td>Partially colored (1–50%)</td><td class="r">₱5.00</td><td class="r">4</td><td class="r">₱20.00</td></tr>
+          <tr><td>Fully colored (51–100%)</td><td class="r">₱7.00</td><td class="r">3</td><td class="r">₱21.00</td></tr>
+        </tbody>
+      </table>
+      <div class="totals">
+        <div class="row"><span>Printing</span><b>₱75.00</b></div>
+        <div class="row"><span>Add-ons · Staple binding × 2</span><b>₱8.00</b></div>
+        <div class="grand"><span>Total</span><span>₱83.00</span></div>
+      </div>
+      <p style="font-size:11.5px;color:var(--mut);margin:8px 0 0;line-height:1.45;">Color tier comes from the detected color percentage. Pages below 2% color print as black &amp; white.</p>
+    </div>
+
+    <div class="footerbar">
+      <span class="btn btn-outline">Cancel</span>
+      <div style="display:flex;gap:9px;">
+        <span class="btn btn-outline">🖍 Mark pages</span>
+        <span class="btn btn-outline">Adjust price</span>
+        <span class="btn btn-primary">✓ Confirm as is</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callouts" style="grid-template-columns:1fr 1fr 1fr;">
+    <div class="callout"><b>Confirm as is</b>Closes the window, keeps the stored total. Nothing is written and the customer is not notified.</div>
+    <div class="callout"><b>Mark pages</b>Opens the page grid (next page) so staff can name the exact pages the detector got wrong — the reason the old flow was missing.</div>
+    <div class="callout"><b>Truthful figures</b>Totals are recalculated from the tier rows — there is no free-floating “total” field to mistype.</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 3 of 6</div>
+  </div>
+
+  <p class="minititle">Step 3 — Mark the pages that were misread</p>
+  <p class="subtitle">A percentage only says the file is wrong; it does not say where. The page grid shows each page’s detected color, and staff reclassify the specific pages the detector misread.</p>
+
+  <div class="window" style="max-width:700px;margin:0 auto;">
+    <div class="winhead">
+      <div>
+        <h2 class="wintitle">Confirm pricing · Pages</h2>
+        <div class="orderline">
+          <span class="ordernum">ORD-2026-0047</span>
+          <span class="badge b-amber">7 pages marked</span>
+        </div>
+        <p class="whosub">Thesis_Final.pdf · 24 pages · A4 · 1 copy</p>
+      </div>
+      <div class="closebtn">×</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="sechead">
+        <h3 class="sectitle">All pages</h3>
+        <div class="chips">
+          <span class="chip on">All 24</span>
+          <span class="chip">B&amp;W 17</span>
+          <span class="chip">Partial 4</span>
+          <span class="chip">Full 3</span>
+          <span class="chip chip-marked">Marked 7</span>
+        </div>
+      </div>
+      <div class="pgrid">
+        <div class="ptile">1<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">2<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">3<span class="bar"><i style="width:4%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">4<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">5<span class="bar"><i style="width:2%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">6<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">7<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">8<span class="bar"><i style="width:3%;background:#CBD5E1;"></i></span></div>
+
+        <div class="ptile marked selected"><span class="flag">MARKED</span>9<span class="bar"><i style="width:2%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile marked">10<span class="bar"><i style="width:4%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile marked">11<span class="bar"><i style="width:3%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile marked">12<span class="bar"><i style="width:6%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">13<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">14<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">15<span class="bar"><i style="width:15%;background:#F59E0B;"></i></span></div>
+        <div class="ptile">16<span class="bar"><i style="width:28%;background:#F59E0B;"></i></span></div>
+
+        <div class="ptile">17<span class="bar"><i style="width:35%;background:#F59E0B;"></i></span></div>
+        <div class="ptile">18<span class="bar"><i style="width:22%;background:#F59E0B;"></i></span></div>
+        <div class="ptile">19<span class="bar"><i style="width:2%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile">20<span class="bar"><i style="width:0%;background:#CBD5E1;"></i></span></div>
+        <div class="ptile marked"><span class="flag">MARKED</span>21<span class="bar"><i style="width:80%;background:#1668D9;"></i></span></div>
+        <div class="ptile marked">22<span class="bar"><i style="width:95%;background:#1668D9;"></i></span></div>
+        <div class="ptile marked">23<span class="bar"><i style="width:72%;background:#1668D9;"></i></span></div>
+        <div class="ptile">24<span class="bar"><i style="width:3%;background:#CBD5E1;"></i></span></div>
+      </div>
+      <p class="pgnote">Tap a page to reclassify it. Shift-tap or the range field below marks a run of pages at once — the tier counts and the price follow every mark.</p>
+    </div>
+
+    <div class="section" style="background:#FCFDFF;">
+      <div class="sechead">
+        <h3 class="sectitle">Page 9 · selected</h3>
+        <span style="font-size:11.5px;color:var(--mut);">Detected 0.4% color</span>
+      </div>
+      <div class="inspector">
+        <div>
+          <p class="insdet">Detected as <b>black &amp; white</b> — the page carries a colored diagram the scan missed.</p>
+          <p class="inschg">Reclassified to <b style="color:var(--amber);">partially colored</b>. Saved with the change reason.</p>
+        </div>
+        <div class="seg"><span>B&amp;W</span><span class="on">Partial</span><span>Full</span></div>
+      </div>
+      <div class="marktools">
+        <div class="rangefield"><span class="rl">Pages</span><span class="rval">9 – 12</span></div>
+        <span class="btn btn-outline btn-sm">Mark as partial color</span>
+        <span class="btn-link" style="margin-left:auto;">Clear mark</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="sectitle">Marked so far</h3>
+      <div class="rowlist">
+        <div class="rowitem">
+          <span class="pg">9–12</span>
+          <span style="flex:1;">Black &amp; white <span class="arrowtag">→</span> partially colored</span>
+          <span style="font-size:11.5px;color:var(--mut);">4 pages</span>
+        </div>
+        <div class="rowitem">
+          <span class="pg">21–23</span>
+          <span style="flex:1;">Fully colored <span class="arrowtag">→</span> partially colored</span>
+          <span style="font-size:11.5px;color:var(--mut);">3 pages</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footerbar">
+      <span class="btn btn-outline">Cancel</span>
+      <div style="display:flex;gap:9px;">
+        <span class="btn btn-outline">Back to summary</span>
+        <span class="btn btn-primary">Apply 7 page changes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callouts" style="grid-template-columns:1fr 1fr 1fr;">
+    <div class="callout"><b>A percentage is not a page</b>Detection only reports how much color the file has. The grid turns that into named pages so staff can fix the ones that are actually wrong.</div>
+    <div class="callout"><b>Bulk marking</b>Shift-tap or a range field marks 9–12 in one action. Counts must still add up to the file’s 24 pages, so no page can be invented or lost.</div>
+    <div class="callout"><b>Marks feed the price</b>Each mark moves one page between tiers, and the next step recalculates the total from those marks — never from a typed number.</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 4 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 4 of 6</div>
+  </div>
+
+  <p class="minititle">Step 4 — Review the adjusted price</p>
+  <p class="subtitle">The tier counts now come from the page marks, not from the detector. Check the new total, correct a rate if the shop’s price changed, and say why.</p>
+
+  <div class="window" style="max-width:700px;margin:0 auto;">
+    <div class="winhead">
+      <div>
+        <h2 class="wintitle">Confirm pricing</h2>
+        <div class="orderline">
+          <span class="ordernum">ORD-2026-0047</span>
+          <span class="badge b-amber">Adjusting</span>
+        </div>
+        <p class="whosub">Thesis_Final.pdf · 24 pages · A4 · 1 copy</p>
+      </div>
+      <div class="closebtn">×</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="sechead">
+        <h3 class="sectitle">Pages you reclassified</h3>
+        <span class="inline-link">← Edit pages</span>
+      </div>
+      <div class="rowlist">
+        <div class="rowitem">
+          <span class="pg">9–12</span>
+          <span style="flex:1;">4 pages <b>black &amp; white</b> <span class="arrowtag">→</span> <b>partially colored</b></span>
+          <span style="font-size:11.5px;color:var(--mut);">+₱12.00</span>
+        </div>
+        <div class="rowitem">
+          <span class="pg">21–23</span>
+          <span style="flex:1;">3 pages <b>fully colored</b> <span class="arrowtag">→</span> <b>partially colored</b></span>
+          <span style="font-size:11.5px;color:var(--green);">−₱6.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sechead">
+        <h3 class="sectitle">Pages per color tier</h3>
+        <span style="font-size:11.5px;color:var(--green);font-weight:700;">24 of 24 accounted for ✓</span>
+      </div>
+      <div class="adjustgrid" style="margin-top:10px;">
+        <div class="editbox">
+          <p class="editlabel">Black &amp; white</p>
+          <div class="stepper"><button>−</button><span class="val" style="color:var(--brand);">13</span><button>+</button></div>
+          <div class="rateinput">₱ 2.00 <span style="font-weight:400;color:var(--mut);font-size:11.5px;">/ page</span></div>
+        </div>
+        <div class="editbox">
+          <p class="editlabel">Partially colored (1–50%)</p>
+          <div class="stepper"><button>−</button><span class="val" style="color:var(--brand);">11</span><button>+</button></div>
+          <div class="rateinput">₱ 5.00 <span style="font-weight:400;color:var(--mut);font-size:11.5px;">/ page</span></div>
+        </div>
+        <div class="editbox">
+          <p class="editlabel">Fully colored (51–100%)</p>
+          <div class="stepper"><button>−</button><span class="val" style="color:var(--brand);">0</span><button>+</button></div>
+          <div class="rateinput">₱ 7.00 <span style="font-weight:400;color:var(--mut);font-size:11.5px;">/ page</span></div>
+        </div>
+      </div>
+      <p style="font-size:11.5px;color:var(--mut);margin:8px 0 0;line-height:1.45;">Counts follow the 7 page marks from step 3. A rate can be corrected here without touching the pages.</p>
+
+      <div class="diffbox">
+        <div class="diffrow"><span>Original total</span><b>₱83.00</b></div>
+        <div class="diffrow new"><span>New total</span><b>₱89.00</b></div>
+        <span class="refundchip">↑ Customer owes ₱6.00 at pickup</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="fieldlabel">Reason for change <span style="color:var(--red);">*</span></p>
+      <div class="selectbox"><span>Color detection inaccurate — pages reclassified</span><span class="caret">▼</span></div>
+      <div class="notebox">Pages 9–12 are colored diagrams the scan read as black &amp; white. Pages 21–23 are tinted headers that were read as fully colored.</div>
+    </div>
+
+    <div class="footerbar">
+      <span class="btn btn-outline">Cancel</span>
+      <div style="display:flex;gap:9px;">
+        <span class="btn btn-outline">Back</span>
+        <span class="btn btn-primary">Review change</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callouts" style="grid-template-columns:1fr 1fr 1fr;">
+    <div class="callout"><b>Counts, not guesses</b>Pages come from the grid; a rate can be corrected here. Either way the page total must still match the file, so a typo cannot create a phantom page.</div>
+    <div class="callout"><b>Reason is required</b>The reason and note are saved on the order and in the audit trail, so the price change is explainable later.</div>
+    <div class="callout"><b>One direction, stated</b>The chip already says who owes what and where it is settled — before the confirmation step, not after.</div>
+  </div>
+</div>
+
+<!-- ================= PAGE 5 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 5 of 6</div>
+  </div>
+
+  <p class="minititle">Step 5 — Confirm, then notify</p>
+  <p class="subtitle">One confirmation writes the new total and sends the customer message. Nothing changes on the order until “Confirm new price” is pressed.</p>
+
+  <div class="stack">
+    <div class="notifycard" style="max-width:700px;margin:0 auto;width:100%;">
+      <div class="ttl">🔔 Customer receives this immediately</div>
+      <p>Hi Maria, we reviewed the color detection for order ORD-2026-0047. The price has been adjusted from ₱83.00 to ₱89.00. The ₱6.00 balance will be collected at the shop when you pick up your order.</p>
+    </div>
+
+    <div class="dialog">
+      <div class="dbody">
+        <h3>Update the price for ORD-2026-0047?</h3>
+        <p>The stored total and the customer’s receipt will change. The customer is notified as soon as you confirm.</p>
+        <div class="dlg-amounts">
+          <div class="r"><span>Original total</span><b>₱83.00</b></div>
+          <div class="r"><span>New total</span><b style="color:var(--brand);">₱89.00</b></div>
+          <div class="r hl"><span>Settlement</span><b>₱6.00 collected at pickup</b></div>
+          <div class="r"><span>Pages changed</span><b>7 pages · 2 ranges</b></div>
+          <div class="r"><span>Reason</span><b>Color detection inaccurate</b></div>
+        </div>
+      </div>
+      <div class="dlgfoot">
+        <span class="btn btn-outline">Keep current price</span>
+        <span class="btn btn-primary">Confirm new price</span>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="winhead">
+        <div>
+          <h2 class="wintitle">Order details</h2>
+          <div class="orderline">
+            <span class="ordernum">ORD-2026-0047</span>
+            <span class="badge b-queue"><span class="bdot"></span>In queue</span>
+          </div>
+          <p class="whosub">Maria Santos · Online order · Nov 3, 2026, 10:00 AM</p>
+        </div>
+        <div class="closebtn">×</div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="section" style="background:#FCFDFF;">
+        <div class="sechead">
+          <div class="secside">
+            <h3 class="sectitle">Pricing</h3>
+            <span class="badge b-amber">Price adjusted</span>
+          </div>
+          <span class="inline-link">View change history</span>
+        </div>
+        <div class="aftercard" style="margin-top:11px;">
+          <div class="afterrow"><span class="k">Printing · 24 pages <span style="color:var(--mut);">(13 B&amp;W · 11 partial · 0 full)</span></span><span style="font-weight:600;">₱81.00</span></div>
+          <div class="afterrow"><span class="k">Add-ons · Staple binding × 2</span><span style="font-weight:600;">₱8.00</span></div>
+          <div class="afterrow" style="border-top:1px solid var(--line);margin-top:5px;padding-top:8px;"><span style="font-weight:600;">Total <span style="font-weight:400;color:var(--mut);">(was ₱83.00)</span></span><span style="font-weight:700;font-size:16.5px;color:var(--brand);">₱89.00</span></div>
+        </div>
+        <div class="afternote"><b style="color:var(--ink);">Price adjusted by Heaven Rica (Staff) · Nov 3, 2026, 10:42 AM</b><br>Color detection inaccurate — pages 9–12 reclassified from black &amp; white to partial color; pages 21–23 moved from full to partial. Customer notified.</div>
+      </div>
+
+      <div class="section">
+        <h3 class="sectitle">Payment</h3>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap;">
+          <span class="badge b-amber">Balance due</span>
+          <span style="font-size:14.5px;font-weight:600;">₱89.00 <span style="font-weight:400;color:var(--mut);">· GCash · ₱83.00 verified</span></span>
+          <span style="margin-left:auto;font-size:12.5px;font-weight:600;color:var(--amber);">₱6.00 collect at pickup</span>
+        </div>
+      </div>
+
+      <div class="footerbar">
+        <span class="btn btn-danger-outline">Cancel order</span>
+        <span class="btn btn-primary">🖨 Start printing</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAGE 6 ================= -->
+<div class="page">
+  <div class="pagehead">
+    <div class="brandmark"><span class="dot">D</span> Docufy PSMS</div>
+    <div class="pagetag">Admin / Staff · Confirm Pricing — 6 of 6</div>
+  </div>
+
+  <p class="minititle">Step 6 — How the difference settles</p>
+  <p class="subtitle">A price change never charges or refunds online after checkout. The shop settles the difference at pickup or release, and both the notification and the receipt say so.</p>
+
+  <div class="window">
+    <div class="section" style="padding-bottom:10px;">
+      <h3 class="sectitle">By payment state</h3>
+      <table class="scen">
+        <thead><tr><th style="width:23%;">Payment state</th><th style="width:38%;">Price went UP</th><th>Price went DOWN</th></tr></thead>
+        <tbody>
+          <tr><td><b>Not yet paid</b><br><span style="color:var(--mut);">Awaiting payment</span></td><td>Amount due becomes the new total; the verification screen shows the updated figure.</td><td>Amount due becomes the new total; the customer pays the lower amount.</td></tr>
+          <tr><td><b>Down payment verified</b><br><span style="color:var(--mut);">50% paid online</span></td><td>Remaining balance recalculates on the new total.</td><td>Remaining balance recalculates; any overpayment is refunded at pickup.</td></tr>
+          <tr><td><b>Paid in full</b><br><span style="color:var(--mut);">GCash / online</span></td><td>Customer pays the difference at the shop on pickup.</td><td><b style="color:var(--green);">Refund issued at the shop on pickup</b> — stated in the notification and on the receipt.</td></tr>
+          <tr><td><b>Cash on pickup</b><br><span style="color:var(--mut);">Collected at release</span></td><td>New amount collected at release.</td><td>Customer pays the lower amount at release.</td></tr>
+        </tbody>
+      </table>
+      <div class="hint" style="margin-top:11px;">
+        <span>ⓘ</span>
+        <span>Refunds are never issued online. The order window, the customer notification and the receipt all state “refund at the shop” so nobody waits for a reversal that will not arrive.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack" style="margin-top:5mm;">
+    <div class="window">
+      <div class="section">
+        <div class="sechead">
+          <h3 class="sectitle">Price change history</h3>
+          <span class="inline-link">Close</span>
+        </div>
+        <div style="margin-top:6px;">
+          <div class="histitem">
+            <span class="histdot"></span>
+            <span><span class="who">Heaven Rica (Staff)</span> · Nov 3, 2026, 10:42 AM<br>₱83.00 → ₱89.00 · 7 pages reclassified · Customer notified<br><span style="color:var(--mut);">Color detection inaccurate — pages reclassified</span></span>
+          </div>
+          <div class="histitem">
+            <span class="histdot" style="background:#9CA3AF;"></span>
+            <span><span class="who">System · auto-detect</span> · Nov 3, 2026, 10:00 AM<br>Initial price ₱83.00 · 17 B&amp;W · 4 partial · 3 full<br><span style="color:var(--mut);">Color analysis at upload</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callouts" style="grid-template-columns:1fr 1fr 1fr;">
+    <div class="callout"><b>Visible, not buried</b>The adjusted state stays on the order forever — chip, “was” price, page breakdown, who changed it, when and why.</div>
+    <div class="callout"><b>Audit entry per change</b>Each reclassification writes to the same audit trail as every other admin action, with the reason attached.</div>
+    <div class="callout"><b>No silent repricing</b>If nothing is confirmed, nothing changes. The original total, receipt and payment record stay untouched.</div>
+  </div>
+</div>
+
+</body>
+</html>
