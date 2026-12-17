@@ -1654,3 +1654,13 @@ New entries are added at the bottom, below the most recent one, so the log reads
 - Left the untracked `mockups/use-case-diagram.html` / `.png` and `screenshots/` out of this commit; they are not part of this work.
 - Promoted this batch to `deployment` from the same commit, so production and the work branch stay identical.
 - Typecheck and production build pass. Not exercised live — there is no Supabase dashboard access and no staff credentials in this environment.
+
+## 2026-12-17 - Prans (2:43 PM PHT)
+
+- Rebuilt the Admin Dashboard loading skeleton so the placeholders sit where the real cards will appear, and gave skeleton placeholders a shimmer sweep.
+- Admin Dashboard Overview skeleton now mirrors the real tab: four summary cards in the same two-column/four-column grid, the two-thirds Sales Trend card with its date-button placeholder, and the one-third Inventory Snapshot rail with three stat rows.
+- Admin Dashboard Services skeleton mirrors that tab too: its header, four summary cards, the Service Performance table beside the Revenue by Service donut, and the Manage Services table.
+- The visible "Loading…" banner is gone from the dashboard skeleton (the real page has no such banner); a screen-reader-only status label still announces loading.
+- Skeleton placeholders now shimmer: a light band sweeps left to right across the bar instead of a flat blink, and falls back to a still bar when the system asks for reduced motion.
+- Promoted this batch to `deployment` from the same commit, so production and the work branch stay identical.
+- Typecheck and production build pass. Hydration is fast, so the loading state was not eyeballed in a browser.
